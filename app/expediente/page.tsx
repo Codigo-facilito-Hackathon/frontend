@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Copy, FolderOpen, MessageCircleQuestion } from "lucide-react";
 import { Checklist, BarraProgreso } from "@/components/Checklist";
 import { CargaDocumentos } from "@/components/CargaDocumentos";
@@ -13,6 +13,7 @@ import { Seccion } from "@/components/Seccion";
 import { api } from "@/lib/api";
 import { COLOR_CATEGORIA, iconoCategoria } from "@/lib/estilos";
 import { cx } from "@/lib/formato";
+import { recordarExpediente } from "@/lib/local";
 import { useExpediente } from "@/lib/useExpediente";
 import type { ValorRespuesta, Vista } from "@/lib/tipos";
 
@@ -24,9 +25,18 @@ function huella(v: Vista) {
   ]);
 }
 
-export default function PaginaExpediente() {
-  const { id } = useParams<{ id: string }>();
+function PaginaExpediente() {
+  const id = useSearchParams().get("id") ?? undefined;
   const { vista, setVista, error, cargar } = useExpediente(id);
+
+  // El ciudadano no tiene cuenta: se recuerda el expediente en este navegador para retomarlo
+  const idCargado = vista?.expediente.expedienteId;
+  const nombreTramite = vista?.tramite.nombre;
+  const categoriaTramite = vista?.tramite.categoria;
+  useEffect(() => {
+    if (idCargado && nombreTramite && categoriaTramite)
+      recordarExpediente({ id: idCargado, tramite: nombreTramite, categoria: categoriaTramite });
+  }, [idCargado, nombreTramite, categoriaTramite]);
   const [evaluando, setEvaluando] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
@@ -200,5 +210,14 @@ export default function PaginaExpediente() {
         </aside>
       </div>
     </div>
+  );
+}
+
+// Sitio estático (Amplify): el id viaja como /expediente?id=...
+export default function Pagina() {
+  return (
+    <Suspense fallback={null}>
+      <PaginaExpediente />
+    </Suspense>
   );
 }

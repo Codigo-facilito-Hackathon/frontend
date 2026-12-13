@@ -15,6 +15,13 @@ export interface Pregunta {
   max?: number;
 }
 
+export interface Categoria {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  tramites: number;
+}
+
 export interface TramiteResumen {
   id: string;
   nombre: string;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Encabezado } from "@/components/Encabezado";
+import { Protegido, ProveedorSesion } from "@/components/ProveedorSesion";
 
 export const metadata: Metadata = {
   title: "Docuvia · Asistente de trámites",
@@ -18,8 +19,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="animate-flotar absolute -top-24 right-[6%] h-[360px] w-[360px] rounded-full bg-sky-200/40 blur-3xl [animation-delay:-4s]" />
           <div className="animate-flotar absolute top-[420px] left-[40%] h-[300px] w-[300px] rounded-full bg-violet-200/30 blur-3xl [animation-delay:-2s]" />
         </div>
-        <Encabezado />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">{children}</main>
+        <ProveedorSesion>
+          <Encabezado />
+          <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
+            <Protegido>{children}</Protegido>
+          </main>
+        </ProveedorSesion>
       </body>
     </html>
   );

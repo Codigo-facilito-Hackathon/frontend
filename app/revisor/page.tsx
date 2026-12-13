@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Inbox, RefreshCw, Search } from "lucide-react";
 import { InsigniaExpediente } from "@/components/Insignias";
+import { useSesion } from "@/components/ProveedorSesion";
 import { api } from "@/lib/api";
 import { COLOR_CATEGORIA, ESTILO_EXPEDIENTE, ETIQUETA_EXPEDIENTE, iconoCategoria } from "@/lib/estilos";
 import { cx, tiempoRelativo } from "@/lib/formato";
@@ -19,17 +20,18 @@ export default function PanelRevisor() {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [busqueda, setBusqueda] = useState("");
 
+  const { categoria } = useSesion();
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
-      setExpedientes((await api.listarExpedientes()).expedientes);
+      setExpedientes((await api.listarExpedientes(categoria)).expedientes);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [categoria]);
 
   useEffect(() => {
     cargar();
@@ -55,7 +57,19 @@ export default function PanelRevisor() {
       <div className="animate-aparecer flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Panel del revisor</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Expedientes</h1>
+          <h1 className="mt-1 flex flex-wrap items-center gap-3 text-3xl font-extrabold tracking-tight text-slate-900">
+            Expedientes
+            {categoria && (
+              <Link
+                href="/login?siguiente=/revisor"
+                className={cx("insignia bg-gradient-to-r px-3 py-1.5 text-sm text-white ring-0 transition hover:brightness-110", COLOR_CATEGORIA[categoria] ?? "from-indigo-500 to-sky-500")}
+                title="Cambiar categoría"
+              >
+                {categoria === "salud" ? "Salud" : categoria === "educacion" ? "Educación" : categoria}
+                <span className="font-medium text-white/70">· cambiar</span>
+              </Link>
+            )}
+          </h1>
           <p className="mt-1 text-slate-500">Revise lo que extrajo la IA, corrija campos y confirme el estado de cada trámite.</p>
         </div>
         <button type="button" onClick={cargar} disabled={cargando} className="boton-secundario">
@@ -119,7 +133,7 @@ export default function PanelRevisor() {
             const Icono = iconoCategoria(categoria);
             return (
               <li key={e.expedienteId} className="animate-aparecer" style={{ animationDelay: `${Math.min(i, 10) * 30}ms` }}>
-                <Link href={`/revisor/${e.expedienteId}`} className="group flex items-center gap-4 px-4 py-3.5 transition hover:bg-slate-50/80 sm:px-6">
+                <Link href={`/revisor/detalle?id=${e.expedienteId}`} className="group flex items-center gap-4 px-4 py-3.5 transition hover:bg-slate-50/80 sm:px-6">
                   <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white", COLOR_CATEGORIA[categoria] ?? "from-slate-400 to-slate-500")}>
                     <Icono className="h-5 w-5" />
                   </span>

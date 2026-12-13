@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, Eye, FileText, Loader2, Pencil, RefreshCw, Save, Sparkles, XCircle,
 } from "lucide-react";
@@ -218,8 +218,8 @@ function TarjetaDocumento({
   );
 }
 
-export default function DetalleRevisor() {
-  const { id } = useParams<{ id: string }>();
+function DetalleRevisor() {
+  const id = useSearchParams().get("id") ?? undefined;
   const { vista, setVista, error } = useExpediente(id);
   const [tipos, setTipos] = useState<TipoDocumento[]>([]);
   const [evaluando, setEvaluando] = useState(false);
@@ -269,7 +269,7 @@ export default function DetalleRevisor() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <InsigniaExpediente estado={evaluacion.estado} etiqueta={evaluacion.etiqueta} grande />
-            <Link href={`/expediente/${expediente.expedienteId}`} className="boton-secundario">
+            <Link href={`/expediente?id=${expediente.expedienteId}`} className="boton-secundario">
               <ExternalLink className="h-4 w-4" /> Vista del ciudadano
             </Link>
             <button type="button" onClick={reevaluar} disabled={evaluando} className="boton-primario">
@@ -329,5 +329,14 @@ export default function DetalleRevisor() {
         </aside>
       </div>
     </div>
+  );
+}
+
+// Sitio estático (Amplify): el id viaja como /revisor/detalle?id=...
+export default function Pagina() {
+  return (
+    <Suspense fallback={null}>
+      <DetalleRevisor />
+    </Suspense>
   );
 }

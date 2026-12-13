@@ -1,6 +1,8 @@
 import type {
-  CargaS3, ExpedienteResumen, Identificacion, TipoDocumento, TramiteResumen, ValorRespuesta, Vista,
+  CargaS3, Categoria, ExpedienteResumen, Identificacion, TipoDocumento, TramiteResumen, ValorRespuesta, Vista,
 } from "./tipos";
+
+import { AUTH_ACTIVA, obtenerToken } from "./auth";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
@@ -9,14 +11,22 @@ export const MAX_BYTES = 10 * 1024 * 1024;
 
 async function pedir<T>(ruta: string, metodo = "GET", cuerpo?: unknown): Promise<T> {
   if (!BASE) throw new Error("Falta NEXT_PUBLIC_API_URL en frontend/.env.local");
+  const headers: Record<string, string> = {};
+  if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
+  const token = await obtenerToken();
+  if (token) headers["Authorization"] = token; // ID token de Cognito (lo valida API Gateway)
   const r = await fetch(BASE + ruta, {
     method: metodo,
-    headers: cuerpo !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
     cache: "no-store",
   });
   const datos = await r.json().catch(() => ({}));
   if (!r.ok) {
+    if (r.status === 401 && AUTH_ACTIVA && typeof window !== "undefined") {
+      window.location.href = `/login?siguiente=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+      throw new Error("Su sesión expiró. Inicie sesión de nuevo.");
+    }
     if (r.status === 429) throw new Error("Demasiadas solicitudes seguidas. Espere un momento e intente de nuevo.");
     throw new Error((datos as { error?: string }).error || `Error ${r.status}`);
   }
@@ -24,13 +34,16 @@ async function pedir<T>(ruta: string, metodo = "GET", cuerpo?: unknown): Promise
 }
 
 export const api = {
-  tramites: () => pedir<{ tramites: TramiteResumen[] }>("/tramites"),
+  tramites: (categoria?: string) =>
+    pedir<{ categorias: Categoria[]; tramites: TramiteResumen[] }>(`/tramites${categoria ? `?categoria=${categoria}` : ""}`),
   tiposDocumento: () => pedir<{ tipos: TipoDocumento[] }>("/tipos-documento"),
-  identificar: (texto: string) => pedir<Identificacion>("/tramites/identificar", "POST", { texto }),
+  identificar: (texto: string, categoria?: string) =>
+    pedir<Identificacion>("/tramites/identificar", "POST", { texto, categoria }),
 
   crearExpediente: (tramiteId: string, descripcion: string, respuestas: Record<string, ValorRespuesta>) =>
     pedir<Vista>("/expedientes", "POST", { tramiteId, descripcion, respuestas }),
-  listarExpedientes: () => pedir<{ expedientes: ExpedienteResumen[] }>("/expedientes"),
+  listarExpedientes: (categoria?: string | null) =>
+    pedir<{ expedientes: ExpedienteResumen[] }>(`/expedientes${categoria ? `?categoria=${categoria}` : ""}`),
   obtener: (id: string) => pedir<Vista>(`/expedientes/${id}`),
   actualizarRespuestas: (id: string, respuestas: Record<string, ValorRespuesta>) =>
     pedir<Vista>(`/expedientes/${id}`, "PUT", { respuestas }),
