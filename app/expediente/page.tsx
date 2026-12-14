@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Copy, FolderOpen, MessageCircleQuestion } from "lucide-react";
+import { AccionFinal } from "@/components/AccionFinal";
 import { Checklist, BarraProgreso } from "@/components/Checklist";
 import { CargaDocumentos } from "@/components/CargaDocumentos";
 import { InsigniaExpediente } from "@/components/Insignias";
@@ -191,6 +192,9 @@ function PaginaExpediente() {
             <InsigniaExpediente estado={evaluacion.estado} etiqueta={evaluacion.etiqueta} />
           </div>
           <BarraProgreso evaluacion={evaluacion} />
+          <div className="mt-4">
+            <AccionFinal expedienteId={expediente.expedienteId} tramiteId={tramite.id} evaluacion={evaluacion} />
+          </div>
           <div className="my-5 h-px bg-slate-100" />
           <Checklist evaluacion={evaluacion} />
           {pendientes.length > 0 && (

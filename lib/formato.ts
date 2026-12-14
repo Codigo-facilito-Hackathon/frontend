@@ -5,7 +5,7 @@ const TILDES: Record<string, string> = {
   numero: "número", codigo: "código", institucion: "institución", expedicion: "expedición", emision: "emisión",
   afiliacion: "afiliación", academico: "académico", remision: "remisión",
   diagnostico: "diagnóstico", condicion: "condición", ano: "año", atencion: "atención", examen: "examen",
-  lectivo: "lectivo", titulo: "título", razon: "razón", solicitud: "solicitud", regimen: "régimen", max: "máx.", dias: "días", eps: "EPS", nuip: "NUIP", cups: "CUPS",
+  lectivo: "lectivo", titulo: "título", razon: "razón", solicitud: "solicitud", regimen: "régimen", matricula: "matrícula", max: "máx.", dias: "días", eps: "EPS", nuip: "NUIP", cups: "CUPS",
 };
 
 export function nombreCampo(nombre: string): string {
