@@ -2,13 +2,23 @@
 
 Interfaz web de **Docuvia AI**. Tiene dos experiencias en la misma aplicación:
 
-- **Demo:** [https://docuvia.amplify.app/](https://docuvia.amplify.app/)
-- **Email revisor:** admintest@test.com
-- **Password revisor:** admintest7 
-- **Ciudadano, sin registrarse:** elige el área de su trámite, lo describe en sus palabras, sube todos sus
-  documentos juntos y ve al instante qué tiene, qué le falta y qué debe corregir.
-- **Revisor, con login:** entra con su cuenta, elige la categoría que va a revisar, ve lo que extrajo la
-  IA de cada documento y corrige lo que haga falta.
+## Probar la demo
+
+**Demo en línea:** https://docuvia.amplify.app/
+
+**Como ciudadano (sin cuenta)**
+1. Elija **Salud** o **Educación** y describa su trámite, o elíjalo de la lista.
+2. Suba los documentos de ejemplo de la carpeta [`documentos-demo/`](/documentos-demo).
+3. Vea el checklist, la recomendación de la IA y, con el expediente completo, programe la cita.
+
+**Como revisor**
+1. Entre en **Acceso revisores** (arriba a la derecha).
+2. Use la cuenta de demostración:
+   - Correo: `admintest@test.com`
+   - Contraseña: `admintest7`
+3. Elija una categoría y revise los expedientes: campos extraídos, evidencia y correcciones.
+
+> ⚠️ Es una demo pública con fines de evaluación. Use solo los documentos de ejemplo; no suba documentos reales.
 
 ---
 
